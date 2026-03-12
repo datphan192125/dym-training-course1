@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Training Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ink: #0d0d0d; --paper: #f5f2eb; --accent: #e85d26; --green: #16a34a; --muted: #7a7568; --border: #d4cfc4; --card: #fff; }
+    body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); }
+
+    nav {
+      background: var(--ink); padding: 0 40px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #fff; }
+    .nav-logo span { color: var(--accent); }
+    .nav-right { display: flex; gap: 12px; align-items: center; }
+    .nav-link { font-size: 13px; color: #aaa; text-decoration: none; padding: 6px 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; transition: all 0.2s; }
+    .nav-link:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+    .nav-badge { font-size: 10px; background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 48px 24px; }
+
+    .page-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 40px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 32px; border-bottom: 2px solid var(--border); }
+    .tab {
+      padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer;
+      border: none; background: none; color: var(--muted); border-bottom: 2px solid transparent;
+      margin-bottom: -2px; transition: all 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Flash */
+    .flash { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 24px; border-left: 3px solid; }
+    .flash.error { background: #fef2ef; border-color: var(--accent); color: #c0380e; }
+    .flash.success { background: #edfaf4; border-color: #22c55e; color: #16a34a; }
+
+    /* Add user form */
+    .add-user-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 28px; margin-bottom: 28px;
+    }
+    .section-label { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .form-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 200px; }
+    label { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    input[type="email"] { width: 100%; padding: 11px 14px; font-size: 14px; background: var(--paper); border: 1.5px solid var(--border); border-radius: 8px; outline: none; font-family: 'Inter', sans-serif; }
+    input[type="email"]:focus { border-color: var(--accent); }
+
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; padding: 11px 0; }
+    .checkbox-label input { width: 16px; height: 16px; cursor: pointer; }
+
+    .btn { padding: 11px 20px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; border: none; border-radius: 8px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover { background: var(--accent); }
+    .btn-sm { padding: 6px 12px; font-size: 11px; border-radius: 6px; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+    .btn-red { background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
+    .btn-red:hover { background: #dc2626; color: #fff; }
+    .btn-green { background: #f0fdf4; color: var(--green); border: 1px solid #86efac; }
+    .btn-green:hover { background: var(--green); color: #fff; }
+
+    /* Users table */
+    .users-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .users-table th { background: var(--ink); color: #fff; padding: 12px 16px; text-align: left; font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .users-table td { padding: 14px 16px; border-top: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+    .users-table tr:hover td { background: #faf9f7; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 600; }
+    .badge-admin { background: rgba(232,93,38,0.1); color: var(--accent); }
+    .badge-active { background: #f0fdf4; color: var(--green); }
+    .badge-inactive { background: #fef2f2; color: #dc2626; }
+
+    .day-dots { display: flex; gap: 4px; }
+    .day-dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border); font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+    .day-dot.done { background: var(--green); border-color: var(--green); color: #fff; }
+
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Unlock modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; padding: 32px; max-width: 380px; width: 100%; }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .modal-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+    .day-select { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 24px; }
+    .day-btn {
+      aspect-ratio: 1; border-radius: 8px; border: 1.5px solid var(--border);
+      font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; background: var(--paper); transition: all 0.15s;
+    }
+    .day-btn:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .day-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* Content tab */
+    .days-grid-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .day-admin-card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 20px;
+      text-decoration: none; color: var(--ink);
+      transition: all 0.2s;
+    }
+    .day-admin-card:hover { border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+    .day-admin-num { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; line-height: 1; color: var(--accent); margin-bottom: 6px; }
+    .day-admin-title { font-size: 14px; font-weight: 500; }
+
+    @media (max-width: 700px) {
+      .form-row { flex-direction: column; }
+      .users-table { font-size: 12px; }
+      .users-table th, .users-table td { padding: 10px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Training<span>.</span> <span style="color:#888; font-size:11px; font-weight:400; margin-left:8px;">Admin</span></div>
+  <div class="nav-right">
+    <span class="nav-badge">Admin</span>
+    <a href="/dashboard" class="nav-link">Dashboard</a>
+    <a href="/auth/logout" class="nav-link">Đăng xuất</a>
+  </div>
+</nav>
+
+<main>
+  <h1 class="page-title">Quản lý hệ thống</h1>
+  <p class="page-sub">Quản lý người dùng, nội dung và tiến độ training.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('users', this)">👥 Người dùng ({{ users|length }})</button>
+    <button class="tab" onclick="switchTab('content', this)">📝 Nội dung</button>
+  </div>
+
+  <!-- USERS TAB -->
+  <div class="tab-panel active" id="tab-users">
+    <div class="add-user-card">
+      <div class="section-label">Thêm người dùng mới</div>
+      <form action="/admin/user/add" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="ten@congty.com" required />
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" name="is_admin" />
+            Quyền Admin
+          </label>
+          <button type="submit" class="btn btn-dark">+ Thêm người dùng</button>
+        </div>
+      </form>
+    </div>
+
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Quyền</th>
+          <th>Trạng thái</th>
+          <th>Tiến độ</th>
+          <th>Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td style="font-weight:500;">{{ u.email }}</td>
+          <td>
+            {% if u.is_admin %}<span class="badge badge-admin">★ Admin</span>{% else %}<span style="color:var(--muted); font-size:13px;">Member</span>{% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}<span class="badge badge-active">● Active</span>{% else %}<span class="badge badge-inactive">● Inactive</span>{% endif %}
+          </td>
+          <td>
+            <div class="day-dots">
+              {% for d in range(1, 8) %}
+              <div class="day-dot {% if d in u.completed_days %}done{% endif %}" title="Ngày {{ d }}">{{ d }}</div>
+              {% endfor %}
+            </div>
+          </td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-sm btn-ghost" onclick="openUnlock({{ u.id }}, '{{ u.email }}')">🔓 Unlock ngày</button>
+              {% if u.email != current_user.email %}
+              <button class="btn btn-sm {% if u.is_active %}btn-red{% else %}btn-green{% endif %}"
+                onclick="toggleActive({{ u.id }}, this)">
+                {% if u.is_active %}Vô hiệu hóa{% else %}Kích hoạt{% endif %}
+              </button>
+              <button class="btn btn-sm btn-ghost"
+                onclick="toggleAdmin({{ u.id }}, this)">
+                {% if u.is_admin %}Bỏ admin{% else %}Cho admin{% endif %}
+              </button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CONTENT TAB -->
+  <div class="tab-panel" id="tab-content">
+    <p style="color:var(--muted); margin-bottom:24px; font-size:14px;">Nhấn vào từng ngày để chỉnh sửa nội dung, thêm quiz.</p>
+    <div class="days-grid-admin">
+      {% for i in range(1, 8) %}
+      <a href="/admin/content/{{ i }}" class="day-admin-card">
+        <div class="day-admin-num">{{ '%02d'|format(i) }}</div>
+        <div class="day-admin-title">Ngày {{ i }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+
+<!-- Unlock Modal -->
+<div class="modal-overlay" id="unlockModal">
+  <div class="modal">
+    <div class="modal-title">Mở khóa ngày</div>
+    <div class="modal-sub" id="unlockModalSub">Chọn ngày muốn mở khóa</div>
+    <div class="day-select">
+      {% for i in range(1, 8) %}
+      <button class="day-btn" onclick="selectDay({{ i }}, this)">{{ i }}</button>
+      {% endfor %}
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeUnlock()">Hủy</button>
+      <button class="btn btn-dark" onclick="confirmUnlock()">Mở khóa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+let unlockUserId = null;
+let unlockDay = null;
+
+function openUnlock(userId, email) {
+  unlockUserId = userId;
+  unlockDay = null;
+  document.getElementById('unlockModalSub').textContent = `Chọn ngày muốn mở khóa cho ${email}`;
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('unlockModal').classList.add('open');
+}
+
+function selectDay(d, btn) {
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  unlockDay = d;
+}
+
+function closeUnlock() {
+  document.getElementById('unlockModal').classList.remove('open');
+}
+
+async function confirmUnlock() {
+  if (!unlockDay) { alert('Vui lòng chọn ngày.'); return; }
+  const res = await fetch(`/admin/user/${unlockUserId}/unlock-day`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ day: unlockDay })
+  });
+  const data = await res.json();
+  if (data.success) {
+    closeUnlock();
+    location.reload();
+  }
+}
+
+async function toggleActive(userId, btn) {
+  const res = await fetch(`/admin/user/${userId}/toggle-active`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) location.reload();
+}
+
+async function toggleAdmin(userId, btn) {
+  const res = await fetch(`/admin/user/${userId}/toggle-admin`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) location.reload();
+}
+
+// Close modal on overlay click
+document.getElementById('unlockModal').addEventListener('click', function(e) {
+  if (e.target === this) closeUnlock();
+});
+</script>
+</body>
+</html>

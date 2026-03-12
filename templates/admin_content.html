@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chỉnh sửa Ngày {{ day_number }} — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --ink: #0d0d0d; --paper: #f5f2eb; --accent: #e85d26; --green: #16a34a; --muted: #7a7568; --border: #d4cfc4; --card: #fff; }
+    body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); }
+
+    nav { background: var(--ink); padding: 0 40px; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .nav-logo { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #fff; }
+    .nav-logo span { color: var(--accent); }
+    .nav-back { font-size: 13px; color: #aaa; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+    .nav-back:hover { color: #fff; }
+
+    main { max-width: 860px; margin: 0 auto; padding: 48px 24px; }
+
+    h1 { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; margin-bottom: 24px; }
+    .card-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="url"], textarea, select {
+      width: 100%; padding: 11px 14px; font-size: 14px; font-family: 'Inter', sans-serif;
+      background: var(--paper); border: 1.5px solid var(--border); border-radius: 8px;
+      outline: none; transition: border-color 0.2s; color: var(--ink);
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; }
+
+    .hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    .btn { padding: 11px 22px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; border: none; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover { background: var(--accent); }
+    .btn-red { background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; }
+    .btn-red:hover { background: #dc2626; color: #fff; }
+
+    .flash { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; border-left: 3px solid; }
+    .flash.error { background: #fef2ef; border-color: var(--accent); color: #c0380e; }
+    .flash.success { background: #edfaf4; border-color: #22c55e; color: #16a34a; }
+
+    /* Questions */
+    .question-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 12px; background: var(--paper);
+    }
+    .question-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .question-text-display { font-weight: 500; font-size: 15px; flex: 1; margin-right: 12px; }
+    .options-display { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .opt { font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); }
+    .opt.correct { border-color: var(--green); background: #f0fdf4; color: var(--green); font-weight: 600; }
+
+    /* Add question form */
+    .add-question-form { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 24px; }
+    .add-q-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+    .form-row { display: flex; gap: 12px; align-items: flex-end; }
+    .form-row .form-group { flex: 1; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">Training<span>.</span> Admin</div>
+  <a href="/admin" class="nav-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Quản lý
+  </a>
+</nav>
+
+<main>
+  <h1>Ngày {{ day_number }}</h1>
+  <p class="subtitle">Chỉnh sửa nội dung và câu hỏi kiểm tra cho ngày {{ day_number }}.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Content Form -->
+  <div class="card">
+    <div class="card-title">📄 Nội dung bài học</div>
+    <form method="POST">
+      <input type="hidden" name="action" value="save_content" />
+      <div class="form-group">
+        <label>Tiêu đề ngày</label>
+        <input type="text" name="title" value="{{ content.title if content else '' }}" placeholder="VD: Giới thiệu công ty và văn hóa" />
+      </div>
+      <div class="form-group">
+        <label>Mô tả ngắn (hiển thị trên dashboard)</label>
+        <input type="text" name="description" value="{{ content.description if content else '' }}" placeholder="Một câu tóm tắt nội dung ngày này" />
+      </div>
+      <div class="form-group">
+        <label>Nội dung chính (HTML)</label>
+        <textarea name="body" rows="12" placeholder="<p>Nội dung bài học...</p><h2>Mục tiêu</h2><ul><li>...</li></ul>">{{ content.body if content else '' }}</textarea>
+        <div class="hint">Hỗ trợ HTML: &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;strong&gt;, &lt;a&gt;, &lt;blockquote&gt;...</div>
+      </div>
+      <div class="form-group">
+        <label>URL Video (YouTube embed)</label>
+        <input type="url" name="video_url" value="{{ content.video_url if content else '' }}" placeholder="https://www.youtube.com/embed/..." />
+        <div class="hint">Dùng link embed của YouTube: youtube.com/embed/VIDEO_ID</div>
+      </div>
+      <div class="form-group">
+        <label>Link tài liệu tham khảo (mỗi link 1 dòng)</label>
+        <textarea name="links" rows="4" placeholder="https://example.com/tai-lieu-1&#10;https://example.com/tai-lieu-2">{{ content.links if content else '' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-dark">💾 Lưu nội dung</button>
+    </form>
+  </div>
+
+  <!-- Quiz Questions -->
+  <div class="card">
+    <div class="card-title">❓ Câu hỏi kiểm tra ({{ questions|length }} câu)</div>
+
+    {% if questions %}
+    {% for q in questions %}
+    <div class="question-item">
+      <div class="question-header">
+        <div class="question-text-display">{{ loop.index }}. {{ q.question_text }}</div>
+        <form method="POST" style="flex-shrink:0;">
+          <input type="hidden" name="action" value="delete_question" />
+          <input type="hidden" name="question_id" value="{{ q.id }}" />
+          <button type="submit" class="btn btn-red" style="padding:6px 12px; font-size:11px;"
+            onclick="return confirm('Xóa câu hỏi này?')">Xóa</button>
+        </form>
+      </div>
+      <div class="options-display">
+        <div class="opt {% if q.correct_answer == 'A' %}correct{% endif %}">A. {{ q.option_a }}</div>
+        <div class="opt {% if q.correct_answer == 'B' %}correct{% endif %}">B. {{ q.option_b }}</div>
+        {% if q.option_c %}<div class="opt {% if q.correct_answer == 'C' %}correct{% endif %}">C. {{ q.option_c }}</div>{% endif %}
+        {% if q.option_d %}<div class="opt {% if q.correct_answer == 'D' %}correct{% endif %}">D. {{ q.option_d }}</div>{% endif %}
+      </div>
+      {% if q.explanation %}<div style="margin-top:10px; font-size:13px; color:var(--muted);">💡 {{ q.explanation }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <p style="color:var(--muted); font-size:14px; margin-bottom:20px;">Chưa có câu hỏi nào. Thêm câu hỏi đầu tiên bên dưới.</p>
+    {% endif %}
+
+    <div class="add-question-form">
+      <div class="add-q-title">+ Thêm câu hỏi mới</div>
+      <form method="POST">
+        <input type="hidden" name="action" value="add_question" />
+        <div class="form-group">
+          <label>Câu hỏi</label>
+          <textarea name="question_text" rows="2" placeholder="Nhập câu hỏi..." required></textarea>
+        </div>
+        <div class="options-grid">
+          <div class="form-group">
+            <label>Đáp án A</label>
+            <input type="text" name="option_a" placeholder="Đáp án A" required />
+          </div>
+          <div class="form-group">
+            <label>Đáp án B</label>
+            <input type="text" name="option_b" placeholder="Đáp án B" required />
+          </div>
+          <div class="form-group">
+            <label>Đáp án C (tuỳ chọn)</label>
+            <input type="text" name="option_c" placeholder="Đáp án C" />
+          </div>
+          <div class="form-group">
+            <label>Đáp án D (tuỳ chọn)</label>
+            <input type="text" name="option_d" placeholder="Đáp án D" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Đáp án đúng</label>
+            <select name="correct_answer" required>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:2;">
+            <label>Giải thích (tuỳ chọn)</label>
+            <input type="text" name="explanation" placeholder="Giải thích tại sao đáp án này đúng..." />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-dark">+ Thêm câu hỏi</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview link -->
+  <div style="text-align:center; padding:16px;">
+    <a href="/day/{{ day_number }}" target="_blank" style="font-size:14px; color:var(--muted); text-decoration:none;">
+      👁 Xem trước ngày {{ day_number }} →
+    </a>
+  </div>
+</main>
+</body>
+</html>

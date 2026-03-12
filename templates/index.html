@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training Course — DYM Vietnam</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --deep:  #072D44;
+      --navy:  #064469;
+      --mid:   #5790AB;
+      --light: #9CCDDB;
+      --pale:  #D0D7E1;
+    }
+    html, body { height: 100%; font-family: 'Inter', sans-serif; overflow: hidden; }
+
+    .page {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 58% 42%;
+    }
+
+    /* ========== LEFT ========== */
+    .hero {
+      background: var(--deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+
+
+    .brand-mark {
+      position: absolute;
+      top: 48px; right: 52px;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--mid); opacity: 0.55;
+    }
+
+    .hero-body {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .accent-rule {
+      width: 40px; height: 1.5px;
+      background: var(--mid); opacity: 0.6;
+      margin: 0 auto 24px;
+    }
+
+    .hero-pre {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--light); opacity: 0.6;
+      margin-bottom: 10px;
+    }
+
+    .hero-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 20px;
+      line-height: 1;
+    }
+
+    .title-training {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(32px, 3.2vw, 48px);
+      font-weight: 700;
+      font-style: normal;
+      color: var(--light);
+      letter-spacing: -0.01em;
+    }
+
+    .title-course {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(32px, 3.2vw, 48px);
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin-top: 20px;
+      font-size: clamp(18px, 2.2vw, 28px);
+      font-family: 'Libre Baskerville', serif;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--light);
+      opacity: 0.75;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-team {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      margin-top: 28px;
+    }
+    .team-rule { width: 24px; height: 1px; background: var(--mid); opacity: 0.45; }
+    .team-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px; font-weight: 400;
+      letter-spacing: 0.14em;
+      color: var(--light); opacity: 0.55;
+    }
+
+    /* ========== RIGHT ========== */
+    .form-side {
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 52px;
+      position: relative;
+    }
+
+    .form-side::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 12%; bottom: 12%;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, var(--pale), transparent);
+    }
+
+    .form-inner { width: 100%; max-width: 300px; }
+
+    .form-logo {
+      width: 34px; height: 34px;
+      background: var(--deep);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 32px;
+    }
+    .form-logo svg { width: 16px; height: 16px; }
+
+    .form-label {
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 8px;
+    }
+
+    .form-heading {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 32px; font-weight: 700;
+      color: var(--deep);
+      line-height: 1;
+      margin-bottom: 32px;
+    }
+
+    .flash {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 18px;
+      border-left: 2px solid;
+    }
+    .flash.error { background: #fff4f4; border-color: #e05c5c; color: #b83232; }
+    .flash.success { background: #f0f8fb; border-color: var(--mid); color: var(--navy); }
+
+    .btn-google {
+      width: 100%;
+      padding: 14px 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px; font-weight: 500;
+      color: #2c2c2c;
+      background: #ffffff;
+      border: 1.5px solid var(--pale);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      text-decoration: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .btn-google:hover {
+      border-color: var(--mid);
+      box-shadow: 0 4px 16px rgba(87,144,171,0.18);
+      background: #f7fbfd;
+    }
+    .btn-google:active { transform: scale(0.99); }
+
+    .form-hint {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: #b0bec5;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-body   { animation: fadeUp 0.9s ease both 0.1s; }
+    .brand-mark  { animation: fadeUp 0.9s ease both 0.15s; }
+    .form-logo   { animation: fadeUp 0.6s ease both 0.22s; }
+    .form-label  { animation: fadeUp 0.6s ease both 0.27s; }
+    .form-heading{ animation: fadeUp 0.6s ease both 0.31s; }
+    .btn-google  { animation: fadeUp 0.6s ease both 0.36s; }
+    .form-hint   { animation: fadeUp 0.6s ease both 0.40s; }
+
+    @media (max-width: 768px) {
+      .page { grid-template-columns: 1fr; height: auto; overflow: auto; }
+      .hero { display: none; }
+      .form-side { min-height: 100vh; padding: 48px 28px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- LEFT -->
+  <div class="hero">
+    <div class="brand-mark">DYMVIETNAM</div>
+    <div class="hero-body">
+      <div class="accent-rule"></div>
+      <div class="hero-title-row">
+        <span class="title-training">TRAINING</span>
+        <span class="title-course">COURSE</span>
+      </div>
+      <div class="hero-sub">事務代行・2課</div>
+      <div class="hero-team">
+        <div class="team-rule"></div>
+        <div class="team-text">求人更新チーム</div>
+        <div class="team-rule"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="form-side">
+    <div class="form-inner">
+
+      <div class="form-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+
+      <div class="form-label">DYM Vietnam</div>
+      <h2 class="form-heading">Login</h2>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <a href="/auth/google" class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </a>
+
+      <p class="form-hint">Access requires prior admin approval.</p>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

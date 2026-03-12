@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Training Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0d0d0d; --paper: #f5f2eb; --accent: #e85d26;
+      --green: #16a34a; --muted: #7a7568; --border: #d4cfc4;
+      --card: #ffffff;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+    /* NAV */
+    nav {
+      background: var(--ink);
+      padding: 0 40px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #fff; letter-spacing: 0.05em; }
+    .nav-logo span { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-email { font-size: 13px; color: #888; }
+    .nav-badge { font-size: 10px; background: var(--accent); color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .nav-link {
+      font-size: 13px; color: #aaa; text-decoration: none; padding: 6px 12px;
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .nav-link:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+
+    /* MAIN */
+    main { max-width: 900px; margin: 0 auto; padding: 56px 24px; }
+
+    .page-header { margin-bottom: 48px; }
+    .page-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+    .page-title { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; line-height: 1.1; }
+
+    /* Progress bar */
+    .progress-section { margin-bottom: 48px; }
+    .progress-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .progress-label { font-size: 13px; color: var(--muted); }
+    .progress-count { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+    .progress-count span { color: var(--accent); }
+    .progress-bar-bg { background: var(--border); border-radius: 100px; height: 6px; }
+    .progress-bar-fill { background: var(--accent); height: 6px; border-radius: 100px; transition: width 0.8s ease; }
+
+    /* Day grid */
+    .days-grid { display: grid; gap: 16px; }
+
+    .day-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 28px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    {% for i in range(1, 8) %}.day-card:nth-child({{ i }}) { animation-delay: {{ i * 0.06 }}s; }{% endfor %}
+
+    .day-card.unlocked:hover {
+      border-color: var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      transform: translate(-2px, -2px);
+    }
+
+    .day-card.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .day-card.completed { border-color: #bbf7d0; background: #f0fdf4; }
+    .day-card.completed:hover { border-color: var(--green); box-shadow: 4px 4px 0 var(--green); }
+
+    /* Day number */
+    .day-num-block { text-align: center; }
+    .day-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .day-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); margin-top: 2px; }
+    .day-card.completed .day-num { color: var(--green); }
+    .day-card.locked .day-num { color: var(--muted); }
+
+    /* Day info */
+    .day-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .day-desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .day-completed-at { font-size: 12px; color: var(--green); margin-top: 6px; display: flex; align-items: center; gap: 5px; }
+
+    /* Status icon */
+    .status-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .status-icon.done { background: var(--green); }
+    .status-icon.unlocked { background: rgba(232,93,38,0.1); }
+    .status-icon.locked { background: var(--border); }
+    .status-icon svg { width: 16px; height: 16px; }
+
+    /* Flash */
+    .flash { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 24px; border-left: 3px solid; }
+    .flash.error { background: #fef2ef; border-color: var(--accent); color: #c0380e; }
+    .flash.success { background: #edfaf4; border-color: #22c55e; color: #16a34a; }
+
+    @media (max-width: 600px) {
+      .day-card { grid-template-columns: 60px 1fr; }
+      .status-icon { display: none; }
+      nav { padding: 0 16px; }
+      .nav-email { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Training<span>.</span></div>
+  <div class="nav-right">
+    <span class="nav-email">{{ user.email }}</span>
+    {% if is_admin %}<span class="nav-badge">Admin</span>{% endif %}
+    {% if is_admin %}<a href="/admin" class="nav-link">Quản lý</a>{% endif %}
+    <a href="/auth/logout" class="nav-link">Đăng xuất</a>
+  </div>
+</nav>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="page-header">
+    <div class="page-eyebrow">Chương trình training</div>
+    <h1 class="page-title">Lộ trình 7 ngày</h1>
+  </div>
+
+  {% set completed_count = days | selectattr('completed') | list | length %}
+
+  <div class="progress-section">
+    <div class="progress-meta">
+      <span class="progress-label">Tiến độ hoàn thành</span>
+      <span class="progress-count"><span>{{ completed_count }}</span>/7 ngày</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" style="width: {{ (completed_count / 7 * 100)|int }}%"></div>
+    </div>
+  </div>
+
+  <div class="days-grid">
+    {% for day in days %}
+    <a
+      href="{% if day.unlocked %}/day/{{ day.number }}{% else %}#{% endif %}"
+      class="day-card {% if day.completed %}completed{% elif day.unlocked %}unlocked{% else %}locked{% endif %}"
+    >
+      <div class="day-num-block">
+        <div class="day-num">{{ '%02d'|format(day.number) }}</div>
+        <div class="day-label">Ngày</div>
+      </div>
+
+      <div>
+        <div class="day-title">{{ day.title }}</div>
+        <div class="day-desc">{{ day.description or 'Nội dung sẽ được cập nhật.' }}</div>
+        {% if day.completed and day.completed_at %}
+        <div class="day-completed-at">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><path d="M20 6L9 17l-5-5"/></svg>
+          Hoàn thành {{ day.completed_at.strftime('%d/%m/%Y') }}
+        </div>
+        {% elif not day.unlocked %}
+        <div class="day-completed-at" style="color: var(--muted);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Hoàn thành ngày {{ day.number - 1 }} để mở khóa
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="status-icon {% if day.completed %}done{% elif day.unlocked %}unlocked{% else %}locked{% endif %}">
+        {% if day.completed %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        {% elif day.unlocked %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e85d26" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</main>
+
+</body>
+</html>

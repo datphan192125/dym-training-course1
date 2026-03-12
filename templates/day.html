@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ngày {{ day_number }} — Training Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0d0d0d; --paper: #f5f2eb; --accent: #e85d26;
+      --green: #16a34a; --muted: #7a7568; --border: #d4cfc4; --card: #fff;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--paper); color: var(--ink); }
+
+    nav {
+      background: var(--ink); padding: 0 40px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: #fff; }
+    .nav-logo span { color: var(--accent); }
+    .nav-back { font-size: 13px; color: #aaa; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+    .nav-back:hover { color: #fff; }
+
+    main { max-width: 760px; margin: 0 auto; padding: 56px 24px 100px; }
+
+    /* Header */
+    .day-header { margin-bottom: 40px; }
+    .day-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); background: rgba(232,93,38,0.08);
+      padding: 6px 12px; border-radius: 6px; margin-bottom: 16px;
+    }
+    .day-title { font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800; line-height: 1.1; margin-bottom: 12px; }
+    .day-desc { font-size: 16px; color: var(--muted); line-height: 1.7; }
+
+    /* Already completed banner */
+    .completed-banner {
+      background: #f0fdf4; border: 1.5px solid #86efac;
+      border-radius: 10px; padding: 16px 20px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 32px; font-size: 14px; color: var(--green);
+    }
+
+    /* Content body */
+    .content-body {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 40px;
+      margin-bottom: 32px;
+      line-height: 1.8;
+      font-size: 15.5px;
+    }
+
+    .content-body h1, .content-body h2, .content-body h3 {
+      font-family: 'Syne', sans-serif; margin: 24px 0 12px; line-height: 1.2;
+    }
+    .content-body h2 { font-size: 22px; font-weight: 700; }
+    .content-body h3 { font-size: 18px; font-weight: 600; }
+    .content-body p { margin-bottom: 16px; color: #333; }
+    .content-body ul, .content-body ol { padding-left: 24px; margin-bottom: 16px; }
+    .content-body li { margin-bottom: 6px; color: #333; }
+    .content-body strong { font-weight: 600; color: var(--ink); }
+    .content-body a { color: var(--accent); }
+    .content-body blockquote {
+      border-left: 3px solid var(--accent); padding-left: 20px;
+      margin: 24px 0; color: var(--muted); font-style: italic;
+    }
+
+    /* Video embed */
+    .video-section { margin-bottom: 32px; }
+    .video-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+    .video-wrap { position: relative; padding-bottom: 56.25%; border-radius: 12px; overflow: hidden; background: #000; }
+    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    /* Links */
+    .links-section { margin-bottom: 32px; }
+    .links-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+    .links-list { display: flex; flex-direction: column; gap: 8px; }
+    .link-item {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px;
+      text-decoration: none; color: var(--ink);
+      font-size: 14px; transition: border-color 0.2s;
+    }
+    .link-item:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Quiz */
+    .quiz-section { margin-top: 40px; }
+    .quiz-header { margin-bottom: 28px; }
+    .quiz-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .quiz-subtitle { font-size: 14px; color: var(--muted); }
+
+    .question-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .question-card.correct { border-color: #86efac; background: #f0fdf4; }
+    .question-card.incorrect { border-color: #fca5a5; background: #fef2f2; }
+
+    .question-num { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .question-text { font-size: 16px; font-weight: 500; margin-bottom: 20px; line-height: 1.5; }
+
+    .options { display: grid; gap: 10px; }
+    .option {
+      display: flex; align-items: center; gap: 12px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 13px 16px; cursor: pointer;
+      transition: all 0.15s; font-size: 14.5px;
+      background: var(--paper);
+    }
+    .option:hover { border-color: var(--ink); background: #fff; }
+    .option.selected { border-color: var(--ink); background: #fff; }
+    .option.correct-ans { border-color: var(--green); background: #f0fdf4; color: var(--green); }
+    .option.wrong-ans { border-color: #ef4444; background: #fef2f2; color: #dc2626; }
+
+    .option-label {
+      width: 26px; height: 26px; min-width: 26px;
+      border-radius: 50%; border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+      background: #fff;
+    }
+    .option.selected .option-label { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .explanation {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: rgba(22,163,74,0.06);
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #166534;
+      display: none;
+    }
+
+    /* Submit button */
+    .quiz-footer { margin-top: 32px; }
+    .btn-submit {
+      width: 100%; padding: 16px;
+      font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--ink); color: #fff;
+      border: none; border-radius: 10px; cursor: pointer;
+      transition: background 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-submit:hover { background: var(--accent); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Result message */
+    .result-msg {
+      display: none;
+      margin-top: 20px; padding: 20px 24px;
+      border-radius: 10px; font-size: 15px;
+      align-items: center; gap: 14px;
+    }
+    .result-msg.show { display: flex; }
+    .result-msg.success { background: #f0fdf4; border: 1.5px solid #86efac; color: var(--green); }
+    .result-msg.fail { background: #fef2f2; border: 1.5px solid #fca5a5; color: #dc2626; }
+    .result-msg svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+    .btn-continue {
+      display: none;
+      margin-top: 20px; width: 100%; padding: 16px;
+      font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+      background: var(--green); color: #fff;
+      border: none; border-radius: 10px; cursor: pointer;
+      text-decoration: none; text-align: center;
+    }
+    .btn-continue.show { display: block; }
+
+    /* No quiz */
+    .no-quiz {
+      text-align: center; padding: 40px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; color: var(--muted);
+    }
+    .btn-mark-done {
+      margin-top: 20px; padding: 14px 32px;
+      font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+      background: var(--ink); color: #fff;
+      border: none; border-radius: 8px; cursor: pointer;
+    }
+    .btn-mark-done:hover { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Training<span>.</span></div>
+  <a href="/dashboard" class="nav-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Lộ trình
+  </a>
+</nav>
+
+<main>
+  <div class="day-header">
+    <div class="day-tag">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Ngày {{ day_number }}
+    </div>
+    <h1 class="day-title">{{ content.title if content else 'Nội dung ngày ' ~ day_number }}</h1>
+    <p class="day-desc">{{ content.description if content else '' }}</p>
+  </div>
+
+  {% if progress and progress.completed %}
+  <div class="completed-banner">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    Bạn đã hoàn thành ngày này! Bạn có thể ôn lại nội dung bất cứ lúc nào.
+  </div>
+  {% endif %}
+
+  <!-- CONTENT BODY -->
+  {% if content and content.body %}
+  <div class="content-body">{{ content.body | safe }}</div>
+  {% endif %}
+
+  <!-- VIDEO -->
+  {% if content and content.video_url %}
+  <div class="video-section">
+    <div class="video-label">📹 Video</div>
+    <div class="video-wrap">
+      <iframe src="{{ content.video_url }}" allowfullscreen></iframe>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- LINKS -->
+  {% if content and content.links %}
+  <div class="links-section">
+    <div class="links-label">🔗 Tài liệu tham khảo</div>
+    <div class="links-list">
+      {% for line in content.links.splitlines() %}
+        {% if line.strip() %}
+        <a href="{{ line.strip() }}" target="_blank" class="link-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          {{ line.strip() }}
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- QUIZ -->
+  {% if not (progress and progress.completed) %}
+  <div class="quiz-section" id="quizSection">
+    {% if questions %}
+    <div class="quiz-header">
+      <h2 class="quiz-title">Kiểm tra kiến thức</h2>
+      <p class="quiz-subtitle">Trả lời đúng tất cả {{ questions|length }} câu hỏi để hoàn thành ngày này.</p>
+    </div>
+
+    {% for q in questions %}
+    <div class="question-card" id="qcard-{{ q.id }}">
+      <div class="question-num">Câu {{ loop.index }}</div>
+      <div class="question-text">{{ q.question_text }}</div>
+      <div class="options">
+        {% for opt_key, opt_text in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+        {% if opt_text %}
+        <div class="option" data-qid="{{ q.id }}" data-val="{{ opt_key }}" onclick="selectOption(this)">
+          <div class="option-label">{{ opt_key }}</div>
+          {{ opt_text }}
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% if q.explanation %}
+      <div class="explanation" id="exp-{{ q.id }}">💡 {{ q.explanation }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="quiz-footer">
+      <button class="btn-submit" id="submitBtn" onclick="submitQuiz()">
+        Nộp bài kiểm tra
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <div class="result-msg" id="resultMsg"></div>
+
+      {% if day_number < 7 %}
+      <a href="/day/{{ day_number + 1 }}" class="btn-continue" id="continueBtn">
+        Tiếp tục → Ngày {{ day_number + 1 }}
+      </a>
+      {% else %}
+      <a href="/dashboard" class="btn-continue" id="continueBtn">
+        🎉 Hoàn thành chương trình!
+      </a>
+      {% endif %}
+    </div>
+
+    {% else %}
+    <!-- No quiz: just mark done -->
+    <div class="no-quiz">
+      <p>Không có câu hỏi kiểm tra cho ngày này.</p>
+      <button class="btn-mark-done" onclick="markDone()">✓ Đánh dấu hoàn thành</button>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</main>
+
+<script>
+const answers = {};
+const dayNumber = {{ day_number }};
+
+function selectOption(el) {
+  const qid = el.dataset.qid;
+  const val = el.dataset.val;
+
+  // Deselect others in same question
+  document.querySelectorAll(`.option[data-qid="${qid}"]`).forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[qid] = val;
+}
+
+async function submitQuiz() {
+  const btn = document.getElementById('submitBtn');
+
+  // Validate all answered
+  const allCards = document.querySelectorAll('.question-card');
+  let allAnswered = true;
+  allCards.forEach(card => {
+    const qid = card.id.replace('qcard-', '');
+    if (!answers[qid]) allAnswered = false;
+  });
+
+  if (!allAnswered) {
+    showResult(false, 'Vui lòng trả lời tất cả các câu hỏi trước khi nộp bài.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Đang chấm bài...';
+
+  try {
+    const res = await fetch(`/day/${dayNumber}/complete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers })
+    });
+    const data = await res.json();
+
+    // Show per-question feedback
+    Object.entries(data.results).forEach(([qid, result]) => {
+      const card = document.getElementById(`qcard-${qid}`);
+      const selectedOpt = document.querySelector(`.option[data-qid="${qid}"].selected`);
+      const correctOpt = document.querySelector(`.option[data-qid="${qid}"][data-val="${result.correct_answer}"]`);
+      const exp = document.getElementById(`exp-${qid}`);
+
+      // Disable all options
+      document.querySelectorAll(`.option[data-qid="${qid}"]`).forEach(o => {
+        o.style.pointerEvents = 'none';
+      });
+
+      if (result.correct) {
+        card.classList.add('correct');
+        if (selectedOpt) selectedOpt.classList.add('correct-ans');
+      } else {
+        card.classList.add('incorrect');
+        if (selectedOpt) selectedOpt.classList.add('wrong-ans');
+        if (correctOpt) correctOpt.classList.add('correct-ans');
+      }
+
+      if (exp) exp.style.display = 'block';
+    });
+
+    if (data.all_correct) {
+      showResult(true, '🎉 Xuất sắc! Bạn đã trả lời đúng tất cả. Ngày này đã được hoàn thành!');
+      document.getElementById('continueBtn').classList.add('show');
+      btn.style.display = 'none';
+    } else {
+      showResult(false, '❌ Có một số câu chưa đúng. Xem lại đáp án và thử lại nhé!');
+      btn.textContent = 'Thử lại';
+      btn.disabled = false;
+      btn.onclick = () => window.location.reload();
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = 'Nộp bài kiểm tra';
+    showResult(false, 'Lỗi kết nối. Vui lòng thử lại.');
+  }
+}
+
+function showResult(success, msg) {
+  const el = document.getElementById('resultMsg');
+  el.className = `result-msg show ${success ? 'success' : 'fail'}`;
+  el.innerHTML = success
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>${msg}`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>${msg}`;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function markDone() {
+  await fetch(`/day/${dayNumber}/complete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers: {} })
+  });
+  window.location.href = '/dashboard';
+}
+</script>
+</body>
+</html>
